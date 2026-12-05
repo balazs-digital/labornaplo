@@ -2,10 +2,10 @@
 <meta name="theme-color" content="#1F3A5F"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Labornapló">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--ink:#17222E;--bg:#F3F5F8;--card:#fff;--line:#DCE3EA;--mut:#6B7684;--blue:#1F3A5F;--blue2:#2E5590;--bad:#C0392B;--badbg:#FBE7E4;--good:#1F8A5C;--goodbg:#E6F4ED;--acc:#E8A33D}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -56,7 +56,7 @@ async function dbDel(id){const d=await db;if(!d)return;d.transaction('recs','rea
 /* ---- Gemini ---- */
 const API='https://generativelanguage.googleapis.com/v1beta';
 const er=st=>({msg:st===-1?'A választ nem sikerült értelmezni. Próbáld újra, vagy fotózz élesebben, egyenesebben.':st===-2?'A kulcs érvényes, de nem találtam hozzá használható AI-modellt.':!st?'Nem sikerült elérni a Google-t. Ellenőrizd a netet.':[400,401,403].includes(st)?'A Google elutasította az API-kulcsot. Hozz létre újat az AI Studióban, vagy cseréld le.':st==429?'Elfogyott a mai ingyenes AI-keret. Próbáld holnap, vagy tegyél be egy másik Google-fiók kulcsát.':st>=500?'A Google szervere most túlterhelt. Várj egy percet.':'Hiba ('+st+'). Próbáld újra.'});
-async function models(k){const r=await fetch(API+'/models?pageSize=1000&key='+encodeURIComponent(k)),d=await r.json().catch(()=>({}));if(!r.ok)throw{st:r.status};
+async function models(k){let r;try{r=await fetch(API+'/models?pageSize=1000&key='+encodeURIComponent(k),{signal:AbortSignal.timeout(20000)})}catch(e){throw{st:0}}const d=await r.json().catch(()=>({}));if(!r.ok)throw{st:r.status};
  const sc=n=>(/lite/.test(n)?1e3:0)+(/latest/.test(n)?-500:0)+parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1])*10;
  return(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&/flash/.test(n)&&!/(preview|exp|tts|image|live|audio|thinking|robotics|computer|embedding|customtools|-\d{3}$)/.test(n)).sort((a,b)=>sc(b)-sc(a))}
 const tc=m=>/gemini-2\.5-flash$/.test(m)?{thinkingBudget:0}:/gemini-3|latest/.test(m)?{thinkingLevel:'low'}:null;
