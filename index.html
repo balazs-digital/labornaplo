@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Labornapló</title>
+<meta name="theme-color" content="#1F3A5F"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Labornapló">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--ink:#17222E;--bg:#F3F5F8;--card:#fff;--line:#DCE3EA;--mut:#6B7684;--blue:#1F3A5F;--blue2:#2E5590;--bad:#C0392B;--badbg:#FBE7E4;--good:#1F8A5C;--goodbg:#E6F4ED;--acc:#E8A33D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:560px;margin:0 auto;padding:0 16px 110px}h2{margin:10px 0 6px;font-size:22px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 0 6px}.top h1{margin:0;font-size:24px;font-weight:800;flex:1;color:var(--blue)}
+.bk{border:0;background:none;font-size:24px;color:var(--blue);padding:4px 0}.mut{color:var(--mut);line-height:1.5}.sm{font-size:13px}
+.btn{display:block;width:100%;margin:9px 0;padding:14px;border:0;border-radius:13px;background:var(--blue);color:#fff;font:800 16px Nunito;box-shadow:0 5px 12px #1F3A5F33}
+.btn.ghost{background:none;color:var(--blue);border:2px solid var(--blue);box-shadow:none}.btn.sm2{width:auto;display:inline-block;padding:9px 16px;font-size:14px;margin:4px 4px 4px 0}
+.btn:disabled{background:#ccd3da;box-shadow:none;color:#fff}
+.card{background:var(--card);border-radius:16px;padding:13px 15px;margin:10px 0;box-shadow:0 3px 10px #17222e0d}
+input,select{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:11px;font:600 15px Nunito;background:#fff;color:var(--ink);margin:5px 0}input:focus,select:focus{outline:0;border-color:var(--blue2)}
+.row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
+.vlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.vitem{display:flex;align-items:center;gap:10px;background:#fff;border-radius:13px;padding:11px 13px;box-shadow:0 2px 8px #17222e0d}
+.vitem .ico{width:36px;height:36px;border-radius:9px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 36px}
+.vitem .meta{flex:1;min-width:0}.vitem b{display:block}.vitem small{color:var(--mut)}
+.badge{font:800 11px Nunito;padding:3px 9px;border-radius:99px}.badge.ok{background:var(--goodbg);color:var(--good)}.badge.wait{background:#FFF3DC;color:#A5700F}.badge.err{background:var(--badbg);color:var(--bad)}
+.th{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.th div{position:relative;width:72px;height:72px;border-radius:11px;overflow:hidden}.th img{width:100%;height:100%;object-fit:cover}.th button{position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;border:0;background:#000a;color:#fff;padding:0;font-size:12px}
+.shut{text-align:center;margin:16px 0}.shut button{width:96px;height:96px;border-radius:50%;border:0;font-size:38px;background:radial-gradient(circle at 35% 30%,#3A6AA8,var(--blue) 60%,#122238);box-shadow:0 8px 20px #1F3A5F55}
+.spin{width:50px;height:50px;border:5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:r 1s linear infinite;margin:50px auto 14px}@keyframes r{to{transform:rotate(360deg)}}
+.err{background:var(--badbg);color:#7a2016;padding:11px 13px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.45}
+.warn{background:#FFF3DC;color:#7a5508;padding:10px 13px;border-radius:12px;margin:10px 0;font-size:13px;line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:12px;text-transform:uppercase}
+tr.bad td{color:var(--bad)}tr.bad{background:var(--badbg)}tr.good td:last-child{color:var(--good)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font:700 13px Nunito;color:var(--ink);margin:3px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips{display:flex;flex-wrap:wrap;margin:6px 0}
+#chart{width:100%;max-height:260px}
+.lnk{text-align:center;font-size:13px;margin-top:18px;color:var(--mut)}a{color:var(--blue);font-weight:800}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.foot{text-align:center;color:#9aa3ae;font-size:11px;margin:22px 0 6px}
+.editrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+.editrow input{margin:0;padding:8px}
+.editrow select{margin:0;padding:8px;font-size:13px}
+.note{grid-column:1/-1;color:var(--acc);font-size:12px;margin-top:-2px}
+.sel{width:auto;margin-right:8px}
+</style></head><body><div class="app" id="app"></div>
+<script>
+const $=q=>document.querySelector(q),E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=k=>{try{return localStorage.getItem('lab_'+k)||''}catch(e){return''}},s=(k,v)=>{try{localStorage.setItem('lab_'+k,v)}catch(e){}};
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n};
+/* ---- IndexedDB ---- */
+const db=new Promise(r=>{try{const q=indexedDB.open('labdb',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('recs'))d.createObjectStore('recs',{keyPath:'id',autoIncrement:true})};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function dbAll(){const d=await db;if(!d)return[];return new Promise(r=>{const q=d.transaction('recs').objectStore('recs').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})}
+async function dbAdd(rows){const d=await db;if(!d)return;const tx=d.transaction('recs','readwrite'),st=tx.objectStore('recs');rows.forEach(r=>st.add(r))}
+async function dbDel(id){const d=await db;if(!d)return;d.transaction('recs','readwrite').objectStore('recs').delete(id)}
+/* ---- Gemini ---- */
+const API='https://generativelanguage.googleapis.com/v1beta';
+const er=st=>({msg:st===-1?'A választ nem sikerült értelmezni. Próbáld újra, vagy fotózz élesebben, egyenesebben.':st===-2?'A kulcs érvényes, de nem találtam hozzá használható AI-modellt.':!st?'Nem sikerült elérni a Google-t. Ellenőrizd a netet.':[400,401,403].includes(st)?'A Google elutasította az API-kulcsot. Hozz létre újat az AI Studióban, vagy cseréld le.':st==429?'Elfogyott a mai ingyenes AI-keret. Próbáld holnap, vagy tegyél be egy másik Google-fiók kulcsát.':st>=500?'A Google szervere most túlterhelt. Várj egy percet.':'Hiba ('+st+'). Próbáld újra.'});
+async function models(k){const r=await fetch(API+'/models?pageSize=1000&key='+encodeURIComponent(k)),d=await r.json().catch(()=>({}));if(!r.ok)throw{st:r.status};
+ const sc=n=>(/lite/.test(n)?1e3:0)+(/latest/.test(n)?-500:0)+parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1])*10;
+ return(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&/flash/.test(n)&&!/(preview|exp|tts|image|live|audio|thinking|robotics|computer|embedding|customtools|-\d{3}$)/.test(n)).sort((a,b)=>sc(b)-sc(a))}
+const tc=m=>/gemini-2\.5-flash$/.test(m)?{thinkingBudget:0}:/gemini-3|latest/.test(m)?{thinkingLevel:'low'}:null;
+async function ai(parts){const key=g('key');let ms=[];try{ms=JSON.parse(g('models')||'[]')}catch(e){}if(!ms.length){try{ms=await models(key)}catch(e){throw er(e.st)}s('models',JSON.stringify(ms))}
+ let st=0;for(const m of ms.slice(0,3))for(const th of[1,0]){const cfg={responseMimeType:'application/json'};if(th){if(!tc(m))continue;cfg.thinkingConfig=tc(m)}
+  let r,d={};try{r=await fetch(`${API}/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:cfg}),signal:AbortSignal.timeout(90000)});d=await r.json().catch(()=>({}))}catch(e){st=0;break}
+  if(r.ok){try{return JSON.parse(d.candidates[0].content.parts[0].text.replace(/^```json\s*|```$/g,'').trim())}catch(e){st=-1;break}}
+  st=r.status;if(st==401||st==403)throw er(st);if(st==400&&th)continue;break}
+ if(st==404)s('models','');throw er(st)}
+const PROMPT='Vérkép / labor lelet fotó(ka)t látsz, akár több oldal ugyanahhoz a lelethez. Olvasd ki PONTOSAN és TELJESEN az összes sort, egyet se hagyj ki. Minden sorhoz: name (a paraméter neve, rövidítéssel együtt ha az szerepel, pl. "Glükóz (Glu)"), value (a mért érték, szám, tizedesponttal), unit (mértékegység, pl. "mmol/l"), lo és hi (a normál tartomány alsó és felső határa, szám — ha csak egy határ van, a másikat hagyd null-on), flag ("H" ha magasan jelölve, "L" ha alacsonyan jelölve, egyébként ""). A lelet dátumát (mintavétel vagy a lelet kelte) add meg "date" mezőben, ISO formátumban (pl. "2013-04-02"). Ha egy sort nem tudsz biztosan, pontosan elolvasni, a "note" mezőbe írd be, mit nem sikerült — de a nevet és amit ki tudtál venni, akkor is add meg, ne hagyd ki a sort. Ne találj ki adatot, ne kerekíts. Válaszolj KIZÁRÓLAG JSON-ban: {"date":"YYYY-MM-DD","items":[{"name":"","value":0,"unit":"","lo":0,"hi":0,"flag":"","note":""}]}';
+/* ---- állapot ---- */
+let S={scr:'home',cur:[],queue:[],ri:0,busy:'',err:'',filt:{p:[],f:0,d1:'',d2:''},sel:new Set(),recs:[]};
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({m:'image/jpeg',d:c.toDataURL('image/jpeg',.9).split(',')[1]})};im.onerror=no;im.src=u});
+function flagOf(v,lo,hi){if(v==null)return'';if(lo!=null&&v<lo)return'L';if(hi!=null&&v>hi)return'H';return''}
+const COLORS=['#1F3A5F','#C0392B','#1F8A5C','#E8A33D','#6B4FA1','#2E8B9E','#B5533C','#4F6B38'];
+/* ---- nézetek ---- */
+const hd=t=>`<div class="top"><button class="bk" data-a="bk" ${t?'':'hidden'}>←</button><h1>${t||'Labornapló'}</h1></div>`;
+const V={
+home:async()=>{const recs=await dbAll(),n=recs.length,dates=new Set(recs.map(r=>r.visit)).size;
+ return hd()+`<p class="mut">Fotózd be a vérkép-leleteidet, ellenőrizd a kiolvasott adatokat, aztán szűrhetsz és diagramot nézhetsz az alakulásukról.</p>
+ <div class="card"><b>${n}</b> mentett adat, <b>${dates}</b> lelet eddig.</div>
+ <button class="btn" data-a="addvisit">📷 Új lelet feldolgozása</button>
+ <button class="btn ghost" data-a="data">📊 Adatok, szűrés, diagram</button>
+ ${S.queue.length?`<div class="warn">${S.queue.length} lelet vár ellenőrzésre a sorban. <a data-a="reviewnext">Folytatom</a></div>`:''}
+ <p class="lnk"><a data-a="key">API-kulcs beállítása</a></p><div class="foot">Minden adat csak ezen az eszközön tárolódik.</div>`},
+key:()=>`${hd('Ingyenes AI-kulcs')}<p class="mut">A Labornapló a Google ingyenes mesterséges intelligenciáját használja a leletek kiolvasásához. Ehhez egyszer be kell kapcsolnod egy saját, ingyenes kulcsot:</p>
+<ol class="mut"><li>Nyisd meg: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li><li>Lépj be a Google-fiókoddal</li><li>Koppints a <b>Create API key</b> gombra, másold ki</li><li>Illeszd be ide:</li></ol>
+<input id="kv" type="password" placeholder="Illeszd be ide a kulcsot" autocapitalize="none" autocomplete="off"><div id="km" class="mut"></div><button class="btn" data-a="savekey">Tesztelés és mentés</button>
+<p class="sm mut">Ha elfogy a napi ingyenes keret, ide bármikor visszajöhetsz, és beilleszthetsz egy másik Google-fiók kulcsát — onnan folytatódik a feldolgozás.</p>`,
+addvisit:()=>S.busy?`<div class="spin"></div><p class="mut" style="text-align:center">${E(S.busy)}</p>`:`${hd('Új lelet')}<p class="mut">Fotózd le a lelet minden oldalát (max. 4), amelyiken a vérkép eredmények szerepelnek.</p>
+<div class="shut"><button data-a="cam">📷</button></div><input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" multiple hidden>
+<div class="th">${S.cur.map((p,i)=>`<div><img src="data:${p.m};base64,${p.d}"><button data-a="rmph" data-i="${i}">✕</button></div>`).join('')}</div>${S.err?`<div class="err">${E(S.err)}</div>`:''}
+<button class="btn" data-a="queueit" ${S.cur.length?'':'disabled'}>Sorba teszem, és jöhet a következő lelet</button>
+<button class="btn ghost" data-a="gal">🖼️ Fotó a galériából</button>
+${S.queue.length?`<button class="btn ghost" data-a="runqueue">▶️ Feldolgozás indítása (${S.queue.length} lelet vár)</button><button class="btn ghost" data-a="clearqueue" style="color:var(--bad);border-color:var(--bad)">🗑️ Sor ürítése</button>`:''}`,
+processing:()=>`<div class="spin"></div><p class="mut" style="text-align:center">${E(S.busy)}</p>`,
+review:()=>{const v=S.queue[S.ri];if(!v)return'';const it=v.data.items||[];
+ return`${hd('Ellenőrzés')}<p class="mut sm">Vesd össze a fotóval, javíts, ami nem stimmel, majd mentsd el. Semmi nem kerül mentésre ellenőrzés nélkül.</p>
+ <div class="th">${v.photos.map(p=>`<div style="width:100px;height:100px"><img src="data:${p.m};base64,${p.d}"></div>`).join('')}</div>
+ <div class="card"><b>Dátum:</b> <input id="vd" value="${E(v.data.date||'')}" placeholder="ÉÉÉÉ-HH-NN"></div>
+ ${it.map((x,i)=>`<div class="card"><div class="editrow">
+   <input data-f="name" data-i="${i}" value="${E(x.name||'')}" placeholder="Paraméter">
+   <input data-f="value" data-i="${i}" value="${x.value??''}" placeholder="Érték" inputmode="decimal">
+   <input data-f="unit" data-i="${i}" value="${E(x.unit||'')}" placeholder="Mérték.">
+   <select data-f="flag" data-i="${i}"><option value="" ${!x.flag?'selected':''}>normál</option><option value="H" ${x.flag=='H'?'selected':''}>magas</option><option value="L" ${x.flag=='L'?'selected':''}>alacsony</option></select>
+   <input data-f="lo" data-i="${i}" value="${x.lo??''}" placeholder="Min" inputmode="decimal">
+   <input data-f="hi" data-i="${i}" value="${x.hi??''}" placeholder="Max" inputmode="decimal">
+   <button class="btn ghost sm2" data-a="rmitem" data-i="${i}">✕ törlés</button>
+   ${x.note?`<div class="note">⚠️ ${E(x.note)}</div>`:''}
+ </div></div>`).join('')}
+ <button class="btn ghost" data-a="additem">+ Sor kézzel hozzáadása</button>
+ <button class="btn" data-a="savevisit">✅ Mentés (${it.length} tétel)</button>
+ <button class="btn ghost" data-a="skipvisit">Ezt a leletet kihagyom</button>`},
+data:()=>{const all=S.recs,names=[...new Set(all.map(r=>r.name))].sort();
+ const f=all.filter(r=>(!S.filt.p.length||S.filt.p.includes(r.name))&&(!S.filt.f||r.flag)&&(!S.filt.d1||r.visit>=S.filt.d1)&&(!S.filt.d2||r.visit<=S.filt.d2)).sort((a,b)=>a.visit<b.visit?-1:1);
+ return`${hd('Adatok')}<div class="card"><b>Paraméter</b><div class="chips">${names.map(n=>`<button class="chip ${S.filt.p.includes(n)?'on':''}" data-a="fp" data-n="${E(n)}">${E(n)}</button>`).join('')||'<span class="mut sm">Nincs még mentett adat.</span>'}</div>
+ <div class="row2"><input type="date" data-ch="d1" value="${S.filt.d1}" placeholder="Tól"><input type="date" data-ch="d2" value="${S.filt.d2}" placeholder="Ig"></div>
+ <label class="sm"><input type="checkbox" class="sel" id="fo" ${S.filt.f?'checked':''}> csak a kóros eredmények</label></div>
+ ${S.filt.p.length==1?`<div class="card"><canvas id="chart"></canvas></div>`:S.filt.p.length>1?`<div class="card"><canvas id="chart"></canvas></div>`:''}
+ <div class="card"><table><thead><tr><th><input type="checkbox" class="sel" id="selall"></th><th>Dátum</th><th>Paraméter</th><th>Érték</th><th>Tartomány</th><th></th></tr></thead><tbody>
+ ${f.map(r=>`<tr class="${r.flag?'bad':'good'}"><td><input type="checkbox" class="sel rowsel" data-id="${r.id}" ${S.sel.has(r.id)?'checked':''}></td><td>${E(r.visit||'')}</td><td>${E(r.name)}</td><td>${r.value}${r.unit?' '+E(r.unit):''} ${r.flag?'⚠️':''}</td><td class="mut">${r.lo??'–'}–${r.hi??'–'}</td><td><button data-a="delrec" data-id="${r.id}" style="border:0;background:none;color:var(--bad)">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Nincs a szűrésnek megfelelő adat.</td></tr>'}
+ </tbody></table></div>
+ <button class="btn ghost" data-a="expx">⬇️ Kijelöltek Excelbe</button><button class="btn ghost" data-a="exppdf">⬇️ Kijelöltek PDF-be</button><button class="btn ghost" data-a="share">📤 Megosztás / e-mail</button>`}
+};
+function R(){const h=V[S.scr];Promise.resolve(h?h():V.home()).then(html=>{$('#app').innerHTML=html;scrollTo(0,0);if(S.scr=='data')drawChart()})}
+let chartObj=null;
+function drawChart(){const cv=$('#chart');if(!cv)return;if(chartObj){chartObj.destroy();chartObj=null}
+ const names=S.filt.p.length?S.filt.p:[];if(!names.length)return;
+ const ds=names.map((n,i)=>{const pts=S.recs.filter(r=>r.name==n).sort((a,b)=>a.visit<b.visit?-1:1).filter(r=>(!S.filt.d1||r.visit>=S.filt.d1)&&(!S.filt.d2||r.visit<=S.filt.d2));
+  return{label:n,data:pts.map(r=>({x:r.visit,y:r.value})),borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length],tension:.25,pointRadius:4,pointBackgroundColor:pts.map(r=>r.flag?'#C0392B':COLORS[i%COLORS.length])}});
+ chartObj=new Chart(cv.getContext('2d'),{type:'line',data:{datasets:ds},options:{responsive:true,parsing:false,scales:{x:{type:'category'}},plugins:{legend:{display:ds.length>1}}}});}
+async function refreshRecs(){S.recs=await dbAll();}
+/* ---- actions ---- */
+const A={
+ bk(){if(S.scr=='review'){S.scr='addvisit';return R()}S.scr='home';R()},
+ key(){S.scr='key';R()},
+ addvisit(){S.err='';S.cur=[];S.scr='addvisit';R()},
+ cam(){$('#cam').click()},gal(){$('#gal').click()},
+ rmph(d){S.cur.splice(+d.i,1);R()},
+ queueit(){if(!S.cur.length)return;S.queue.push({photos:S.cur,data:null,status:'pending'});S.cur=[];R()},
+ clearqueue(){if(confirm('Biztosan törlöd az összes, még fel nem dolgozott leletet a sorból? A már mentett adatokat ez nem érinti.'))S.queue=[];R()},
+ async runqueue(){if(!g('key'))return A.key();
+  for(let i=0;i<S.queue.length;i++){const v=S.queue[i];if(v.status!='pending')continue;
+   S.busy='Lelet feldolgozása… ('+(i+1)+'/'+S.queue.length+')';S.scr='processing';R();
+   try{const r=await ai([...v.photos.map(p=>({inline_data:{mime_type:p.m,data:p.d}})),{text:PROMPT}]);
+    (r.items||[]).forEach(x=>{x.value=num(x.value);x.lo=x.lo===''||x.lo==null?null:num(x.lo);x.hi=x.hi===''||x.hi==null?null:num(x.hi);if(!x.flag)x.flag=flagOf(x.value,x.lo,x.hi)});
+    v.data=r;v.status='ready'}catch(e){S.err=(e.msg||'Ismeretlen hiba.')+' A fel nem dolgozott leletek megmaradnak a sorban, később (vagy új kulccsal) folytathatod.';S.busy='';S.scr='addvisit';R();return}}
+  S.busy='';S.ri=S.queue.findIndex(v=>v.status=='ready');if(S.ri<0){S.scr='addvisit';return R()}S.scr='review';R()},
+ reviewnext(){S.ri=S.queue.findIndex(v=>v.status=='ready');if(S.ri<0)return A.runqueue();S.scr='review';R()},
+ additem(){const v=S.queue[S.ri];v.data.items=v.data.items||[];v.data.items.push({name:'',value:null,unit:'',lo:null,hi:null,flag:''});R()},
+ rmitem(d){S.queue[S.ri].data.items.splice(+d.i,1);R()},
+ async savevisit(){const v=S.queue[S.ri],rows=(v.data.items||[]).filter(x=>x.name&&x.value!=null).map(x=>({visit:v.data.date||'',name:x.name,value:x.value,unit:x.unit||'',lo:x.lo,hi:x.hi,flag:x.flag||''}));
+  await dbAdd(rows);S.queue.splice(S.ri,1);await refreshRecs();const ni=S.queue.findIndex(v=>v.status=='ready');if(ni<0){S.scr='home';return R()}S.ri=ni;R()},
+ skipvisit(){S.queue.splice(S.ri,1);const ni=S.queue.findIndex(v=>v.status=='ready');if(ni<0){S.scr='home';return R()}S.ri=ni;R()},
+ async savekey(){const k=$('#kv').value.trim();if(!k)return;$('#km').textContent='Tesztelés…';try{const ms=await models(k);if(!ms.length)throw{st:-2};s('key',k);s('models',JSON.stringify(ms));history.back()}catch(e){$('#km').textContent=er(e.st).msg}},
+ async data(){await refreshRecs();S.scr='data';R()},
+ fp(d){const i=S.filt.p.indexOf(d.n);i<0?S.filt.p.push(d.n):S.filt.p.splice(i,1);R()},
+ async delrec(d){await dbDel(+d.id);await refreshRecs();R()},
+ async expx(){const rows=rowsForExport();if(!rows.length)return alert('Nincs kijelölt vagy szűrt adat.');
+  const ws=XLSX.utils.json_to_sheet(rows.map(r=>({Dátum:r.visit,Paraméter:r.name,Érték:r.value,Mértékegység:r.unit,Min:r.lo,Max:r.hi,Kóros:r.flag=='H'?'magas':r.flag=='L'?'alacsony':''}))),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Labor');XLSX.writeFile(wb,'labornaplo.xlsx')},
+ async exppdf(){const rows=rowsForExport();if(!rows.length)return alert('Nincs kijelölt vagy szűrt adat.');
+  const {jsPDF}=window.jspdf,doc=new jsPDF();doc.setFontSize(14);doc.text('Labornapló',14,16);
+  doc.autoTable({startY:22,head:[['Dátum','Paraméter','Érték','Mérték.','Min','Max','Kóros']],body:rows.map(r=>[r.visit,r.name,r.value,r.unit,r.lo??'',r.hi??'',r.flag=='H'?'magas':r.flag=='L'?'alacsony':''])});
+  doc.save('labornaplo.pdf')},
+ async share(){const rows=rowsForExport();if(!rows.length)return alert('Nincs kijelölt vagy szűrt adat.');
+  const ws=XLSX.utils.json_to_sheet(rows.map(r=>({Dátum:r.visit,Paraméter:r.name,Érték:r.value,Mértékegység:r.unit,Min:r.lo,Max:r.hi,Kóros:r.flag=='H'?'magas':r.flag=='L'?'alacsony':''}))),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Labor');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),file=new File([buf],'labornaplo.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file],title:'Labornapló'})}catch(e){if(e.name=='AbortError')return}
+  XLSX.writeFile(wb,'labornaplo.xlsx');alert('A böngésző nem tudja közvetlenül megosztani — letöltöttem a fájlt, csatold a leveledhez kézzel.')}
+};
+function rowsForExport(){if(S.sel.size)return S.recs.filter(r=>S.sel.has(r.id));
+ return S.recs.filter(r=>(!S.filt.p.length||S.filt.p.includes(r.name))&&(!S.filt.f||r.flag)&&(!S.filt.d1||r.visit>=S.filt.d1)&&(!S.filt.d2||r.visit<=S.filt.d2))}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a.dataset)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='cam'||t.id=='gal'){Promise.all([...t.files].slice(0,4-S.cur.length).map(shrink)).then(ps=>{S.cur.push(...ps);t.value='';R()});return}
+ if(t.dataset.ch=='d1'){S.filt.d1=t.value;R()}if(t.dataset.ch=='d2'){S.filt.d2=t.value;R()}
+ if(t.id=='fo'){S.filt.f=t.checked;R()}
+ if(t.classList.contains('rowsel')){const id=+t.dataset.id;t.checked?S.sel.add(id):S.sel.delete(id)}
+ if(t.id=='selall'){S.recs.forEach(r=>t.checked?S.sel.add(r.id):S.sel.delete(r.id));R()}
+ if(t.dataset.f){const v=S.queue[S.ri],i=+t.dataset.i,x=v.data.items[i],f=t.dataset.f;
+  x[f]=(f=='value'||f=='lo'||f=='hi')?num(t.value):t.value;if(f!='flag')x.flag=flagOf(x.value,x.lo,x.hi);R()}
+ if(t.id=='vd'){S.queue[S.ri].data.date=t.value}
+});
+(async()=>{await refreshRecs();R()})();
+</script></body></html>
